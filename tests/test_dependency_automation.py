@@ -75,9 +75,9 @@ class DependencyAutomationTests(unittest.TestCase):
         result = self.classifier.classify(
             base, head, copy.deepcopy(self.policy), ["build/versions.json"]
         )
-        self.assertTrue(result["eligible"])
-        self.assertEqual(result["class"], "pecl-stable")
-        self.assertEqual(result["affectedMinors"], list(VERSIONS["versions"]))
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["class"], "manual-only")
+        self.assertEqual(result["affectedMinors"], [])
         self.assertIn("never downgrade", " ".join(result["blockedReasons"]))
 
     def test_same_patch_new_base_digest_is_eligible(self) -> None:

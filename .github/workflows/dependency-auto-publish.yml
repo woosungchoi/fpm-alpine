@@ -87,14 +87,20 @@ jobs:
                                 '`dependency-auto-publish.yml` with the affected `version` '
                                 '(or `all` for shared changes).\n')
               raise SystemExit(0)
-          if data.get('eligible') is not True or data.get('class') != 'base-same-minor':
-              raise SystemExit('merged change is not one same-minor PHP patch update')
+          supported = list(json.loads(Path('build/versions.json').read_text())['versions'])
           affected = data.get('affectedMinors')
-          if not isinstance(affected, list) or len(affected) != 1:
-              raise SystemExit('publisher requires exactly one affected PHP minor')
-          if affected[0] not in ('8.2', '8.3', '8.4', '8.5'):
-              raise SystemExit('invalid affected PHP minor')
-          print(affected[0])
+          kind = data.get('class')
+          if data.get('eligible') is not True or not isinstance(affected, list):
+              raise SystemExit('invalid publisher classification')
+          if kind == 'base-same-minor':
+              if len(affected) != 1 or affected[0] not in supported:
+                  raise SystemExit('base updates require one supported PHP minor')
+          elif kind == 'pecl-stable':
+              if affected != supported:
+                  raise SystemExit('shared PECL updates require every supported PHP minor')
+          else:
+              raise SystemExit('unknown publisher classification')
+          print(','.join(affected))
           PY
             )"
             if [ -z "$selected" ]; then

@@ -63,13 +63,16 @@ PY
 
 for package in imagick redis apcu; do
   latest=""; status=ok
-  if ! latest="$(curl --retry 3 --retry-delay 2 --max-time 20 -fsSL "https://pecl.php.net/rest/r/${package}/latest.txt" 2>/dev/null | tr -d '\r\n')"; then status=fetch_failed; fi
+  if ! latest="$(curl --retry 3 --retry-delay 2 --max-time 20 -fsSL "https://pecl.php.net/rest/r/${package}/stable.txt" 2>/dev/null | tr -d '\r\n')"; then status=fetch_failed; fi
   python3 - "$tmp_json" "$package" "$latest" "$status" <<'PY'
-import json, sys
+import json, re, sys
 path, package, latest, status = sys.argv[1:]
 data=json.load(open(path)); pinned=data["dependencies"][package]["version"]
+if status == "ok" and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", latest):
+    status = "invalid_version"
+update = status == "ok" and tuple(map(int, latest.split("."))) > tuple(map(int, pinned.split(".")))
 data["pecl"].append({"package": package, "pinned": pinned, "latest": latest or None,
-                     "status": status, "updateAvailable": bool(latest and latest != pinned)})
+                     "status": status, "updateAvailable": update})
 open(path, "w").write(json.dumps(data, indent=2) + "\n")
 PY
 done
@@ -94,13 +97,13 @@ lines.append(f"- `{iconv['implementation']}` `{iconv['version']}` from `{iconv['
 lines += ["", "## Image digests", ""]
 for item in data["images"]:
     lines.append(f"- {item['kind']} `{item['ref']}`: `{item['digest'] or 'unavailable'}` ({item['status']})")
-lines += ["", "## PECL latest releases", ""]
+lines += ["", "## PECL latest stable releases", ""]
 for item in data["pecl"]:
     marker="update available" if item["updateAvailable"] else "ok/report-only"
     lines.append(f"- `{item['package']}`: pinned `{item['pinned']}`, latest `{item['latest'] or 'unavailable'}` ({item['status']}, {marker})")
 lines += ["", "## Manual follow-up guide", "",
 "- Treat `inspect_failed` as an observation first; check registry availability before changing source.",
-"- Treat PECL changes as review prompts. Update `build/versions.json` only after checksum and matrix smoke verification.", ""]
+"- Stable PECL updates are handled by the dependency updater with archive checksums and matrix smoke verification.", ""]
 Path(sys.argv[2]).write_text("\n".join(lines))
 PY
 cat "$REPORT_MD"

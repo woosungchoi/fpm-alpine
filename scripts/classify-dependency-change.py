@@ -170,7 +170,6 @@ def classify(
         if (
             old_version is None
             or new_version is None
-            or old_version[:2] != new_version[:2]
             or new_version <= old_version
         ):
             return _result(
@@ -178,14 +177,14 @@ def classify(
                 "manual-only",
                 [],
                 [f"dependencies.{name}.{field}" for field in fields],
-                ["only a strictly newer PECL patch-level update is eligible"],
+                ["only a strictly newer stable PECL update is eligible"],
             )
         return _result(
-            False,
-            "manual-only",
-            [],
+            True,
+            "pecl-stable",
+            list(head["versions"]),
             [f"dependencies.{name}.{field}" for field in fields],
-            ["PECL updates require manual review"],
+            [],
         )
 
     return _result(

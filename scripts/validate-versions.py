@@ -125,7 +125,7 @@ def validate_policy(policy: Any, errors: list[str]) -> bool:
             )
             require(
                 row.get("sourceHost") == "pecl.php.net"
-                and row.get("autoBump") == "patch",
+                and row.get("autoBump") == "stable",
                 f"automation policy dependency {name} policy is invalid",
                 errors,
             )

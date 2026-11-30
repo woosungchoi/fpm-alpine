@@ -87,7 +87,7 @@ class DependencyAutomationTests(unittest.TestCase):
         self.assertTrue(result["eligible"])
         self.assertEqual(result["affectedMinors"], ["8.4"])
 
-    def test_pecl_patch_is_manual_only(self) -> None:
+    def test_stable_pecl_patch_selects_all_minors(self) -> None:
         head = copy.deepcopy(VERSIONS)
         head["dependencies"]["imagick"] = {
             "version": "3.8.2",
@@ -95,9 +95,9 @@ class DependencyAutomationTests(unittest.TestCase):
             "sha256": "c" * 64,
         }
         result = self.classify(head)
-        self.assertFalse(result["eligible"])
-        self.assertEqual(result["class"], "manual-only")
-        self.assertEqual(result["affectedMinors"], [])
+        self.assertTrue(result["eligible"])
+        self.assertEqual(result["class"], "pecl-stable")
+        self.assertEqual(result["affectedMinors"], list(VERSIONS["versions"]))
 
     def test_support_and_eol_changes_are_manual_only(self) -> None:
         for field, value in (("support", "active"), ("eol", "2099-12-31")):
@@ -128,7 +128,7 @@ class DependencyAutomationTests(unittest.TestCase):
         result = self.classify(head)
         self.assertFalse(result["eligible"])
 
-    def test_pecl_minor_bump_is_manual_only(self) -> None:
+    def test_stable_pecl_minor_bump_is_eligible(self) -> None:
         head = copy.deepcopy(VERSIONS)
         head["dependencies"]["redis"] = {
             "version": "6.4.0",
@@ -136,8 +136,8 @@ class DependencyAutomationTests(unittest.TestCase):
             "sha256": "d" * 64,
         }
         result = self.classify(head)
-        self.assertFalse(result["eligible"])
-        self.assertIn("patch-level", " ".join(result["blockedReasons"]))
+        self.assertTrue(result["eligible"])
+        self.assertEqual(result["class"], "pecl-stable")
 
     def test_wrong_dependency_host_is_rejected(self) -> None:
         head = copy.deepcopy(VERSIONS)

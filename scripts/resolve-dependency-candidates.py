@@ -262,7 +262,7 @@ def discover(
         )
 
     for name, current in versions["dependencies"].items():
-        latest_url = f"https://pecl.php.net/rest/r/{name}/latest.txt"
+        latest_url = f"https://pecl.php.net/rest/r/{name}/stable.txt"
         try:
             latest = text_fetcher(latest_url)
         except Exception as exc:
@@ -290,9 +290,9 @@ def discover(
         candidates.append(
             {
                 "key": f"pecl-{name}",
-                "class": "pecl-manual-review",
-                "eligible": False,
-                "affectedMinors": [],
+                "class": "pecl-stable",
+                "eligible": True,
+                "affectedMinors": list(versions["versions"]),
                 "old": dict(current),
                 "new": {
                     "version": latest,

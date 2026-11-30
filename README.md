@@ -89,7 +89,7 @@ The daily manifest workflow observes active Docker Hub moving aliases by exact d
 
 The workflow runs weekly, on manual dispatch, and on PRs changing its verification path, writes a GitHub Actions step summary, and uploads `freshness-reports/` artifacts for review.
 
-`dependency-update-pr` is controlled by `DEPENDENCY_AUTOMATION_ENABLED`. With the repository-scoped GitHub App and that variable enabled, it serializes official PHP same-minor patch/digest updates: one run opens the next eligible pull request, and a successful automatic publication starts the next discovery pass. `dependency-auto-merge` revalidates the dependency-only diff and all checks on the exact PR head before a normal squash merge. An eligible `build/versions.json`-only update on protected `main` triggers `dependency-auto-publish` for the affected minor. PECL, runtime policy, source and workflow changes require manual review.
+`dependency-update-pr` is controlled by `DEPENDENCY_AUTOMATION_ENABLED`. With the repository-scoped GitHub App and that variable enabled, it serializes official PHP same-minor patch/digest updates and stable PECL releases: one run opens the next eligible pull request, and a successful automatic publication starts the next discovery pass. `dependency-auto-merge` revalidates the dependency-only diff and all checks on the exact PR head before a normal squash merge. An eligible `build/versions.json`-only update on protected `main` triggers `dependency-auto-publish` for each affected minor (all maintained minors for a shared PECL update). Runtime policy, source and workflow changes require manual review.
 
 The human-owned policy is `build/automation-policy.json`. PHP minor membership, support/EOL state, runtime contracts, workflow permissions, publisher behavior, and exception policy always require manual review.
 
@@ -100,7 +100,7 @@ This repository is maintained through one `main` source trunk and verification w
 - `dependency-freshness` produces report-only observations; the separate updater may open strictly classified dependency-only pull requests when explicitly enabled.
 - `php-lifecycle` checks configured EOL dates daily without network access; the monthly and manual runs also check upstream release availability. Issues change only when the attention state changes.
 - `published-runtime-smoke` performs the weekly/manual read-only verification described above. Each report distinguishes reverified gates from unverified signatures.
-- Dependabot proposes full-SHA GitHub Actions updates, and the repository-scoped updater may propose strictly classified PHP base or PECL patch updates.
+- Dependabot proposes full-SHA GitHub Actions updates, and the repository-scoped updater may propose strictly classified PHP base updates or stable PECL releases.
 - Active matrix entries use the documented Imagick baseline in [BRANCH-AND-TAG-POLICY.md](./BRANCH-AND-TAG-POLICY.md).
 - Security reporting and supported-version policy are documented in [SECURITY.md](./SECURITY.md).
 

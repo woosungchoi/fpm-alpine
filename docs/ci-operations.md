@@ -44,7 +44,7 @@ The active automation has one path:
 7. The publisher reads both registries back, requires the same top-level digest, and requires linux/amd64 and linux/arm64 manifests.
 8. A successful automatic publisher run with an actually completed publish job triggers the next updater discovery pass. A skipped publication does not continue the updater chain.
 
-There is no automatic new-minor onboarding. PHP 8.6 or any later minor requires a reviewed policy change. PECL updates are discovered as manual-review candidates and are not auto-merged. There is intentionally no `latest` tag.
+There is no automatic new-minor onboarding. PHP 8.6 or any later minor requires a reviewed policy change. The updater selects only newer releases from the PECL stable channel. Each extension update passes PR checks before publication across all maintained PHP minors. There is intentionally no `latest` tag.
 
 ### Skipped publication versus failure
 

@@ -21,15 +21,15 @@
   "dependencies": {
     "imagick": {
       "sourceHost": "pecl.php.net",
-      "autoBump": "patch"
+      "autoBump": "stable"
     },
     "redis": {
       "sourceHost": "pecl.php.net",
-      "autoBump": "patch"
+      "autoBump": "stable"
     },
     "apcu": {
       "sourceHost": "pecl.php.net",
-      "autoBump": "patch"
+      "autoBump": "stable"
     }
   },
   "baseImages": {

@@ -30,7 +30,7 @@ assert_contains "$workflow" '${{ env.DOCKERHUB_REPOSITORY }}:${{ matrix.php_mino
 assert_contains "$workflow" '${{ env.GHCR_REPOSITORY }}:${{ matrix.php_minor }}'
 assert_contains "$workflow" 'secrets.DOCKERHUB_TOKEN'
 assert_contains "$workflow" 'scripts/evaluate-auto-promotion.py'
-assert_contains "$workflow" "data.get('class') != 'base-same-minor'"
+assert_contains "$workflow" "kind == 'base-same-minor'"
 assert_contains "$workflow" 'test "$dockerhub_digest" = "$BUILD_DIGEST"'
 assert_contains "$workflow" 'test "$ghcr_digest" = "$BUILD_DIGEST"'
 assert_contains "$workflow" 'test "$dockerhub_digest" = "$ghcr_digest"'
@@ -60,9 +60,9 @@ refs = re.findall(r'^\s*uses:\s*([^\s#]+)', text, re.MULTILINE)
 assert refs and all(re.fullmatch(r'[^@]+@[0-9a-f]{40}', ref) for ref in refs)
 PY
 
-assert_contains scripts/resolve-dependency-candidates.py '"class": "pecl-manual-review"'
-assert_contains scripts/resolve-dependency-candidates.py '"eligible": False'
-assert_contains scripts/classify-dependency-change.py 'PECL updates require manual review'
+assert_contains scripts/resolve-dependency-candidates.py '"class": "pecl-stable"'
+assert_contains scripts/resolve-dependency-candidates.py '/stable.txt'
+assert_contains scripts/classify-dependency-change.py '"pecl-stable"'
 
 python3 tests/test_dependency_auto_publish.py
 python3 tests/test_dependency_control_workflows.py

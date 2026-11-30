@@ -171,6 +171,18 @@ class PublisherSelectionTests(unittest.TestCase):
         rows = json.loads(self.outputs["matrix"])["include"]
         self.assertEqual([row["php_minor"] for row in rows], ["8.5"])
 
+    def test_stable_pecl_publish_selects_all_supported_minors(self) -> None:
+        self.versions = json.loads(self.git("show", f"{self.base}:build/versions.json"))
+        self.versions["dependencies"]["redis"] = {
+            "version": "6.4.0",
+            "url": "https://pecl.php.net/get/redis-6.4.0.tgz",
+            "sha256": "d" * 64,
+        }
+        result = self.select()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = json.loads(self.outputs["matrix"])["include"]
+        self.assertEqual([row["php_minor"] for row in rows], list(self.versions["versions"]))
+
     def test_fixture_does_not_spawn_automatic_git_maintenance(self) -> None:
         trace = self.root / ".git" / "fixture-trace.jsonl"
         self.env["GIT_TRACE2_EVENT"] = str(trace)
@@ -232,6 +244,7 @@ class PublisherSelectionTests(unittest.TestCase):
             {"eligible": True, "class": "base-same-minor", "affectedMinors": ["8.4", "8.5"]},
             {"eligible": True, "class": "base-same-minor", "affectedMinors": ["8.6"]},
             {"eligible": True, "class": "base-same-minor", "affectedMinors": [""]},
+            {"eligible": True, "class": "pecl-stable", "affectedMinors": ["8.5"]},
         ):
             with self.subTest(fields=fields):
                 (self.root / "scripts/evaluate-auto-promotion.py").write_text(

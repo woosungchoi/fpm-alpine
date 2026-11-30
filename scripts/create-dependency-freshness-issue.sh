@@ -112,9 +112,8 @@ $(cat "$summary_file")
 ## Triage
 
 1. Treat this issue as a manual review queue item, not an automatic dependency update approval.
-2. For PECL updates, run branch-specific smoke validation before changing \`IMAGICK_VERSION\` or extension install behavior.
-3. For image inspect failures, check Docker Hub/registry availability before changing source.
-4. Keep Docker Hub hooks as the publish path unless a separate publish migration is explicitly planned.
+2. Follow the dependency updater PR for a newer stable PECL release and check its matrix results.
+3. For image inspect failures, check registry availability before changing source.
 
 ## Latest report
 

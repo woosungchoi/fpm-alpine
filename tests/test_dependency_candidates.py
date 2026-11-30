@@ -73,6 +73,7 @@ class CandidateTests(unittest.TestCase):
 
         def text_fetcher(url: str) -> str:
             name = url.rsplit("/", 2)[-2]
+            self.assertTrue(url.endswith("/stable.txt"))
             return latest[name]
 
         def bytes_fetcher(url: str) -> bytes:
@@ -152,7 +153,7 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(result["candidates"], [])
         self.assertIn("wrong minor", " ".join(result["warnings"]))
 
-    def test_pecl_patch_candidate_is_manual_and_records_real_archive_hash(self) -> None:
+    def test_pecl_patch_candidate_records_real_archive_hash(self) -> None:
         archive = tgz_bytes()
         result = self.discover(
             latest={
@@ -163,12 +164,12 @@ class CandidateTests(unittest.TestCase):
         )
         candidate = result["candidates"][0]
         self.assertEqual(candidate["key"], "pecl-imagick")
-        self.assertFalse(candidate["eligible"])
-        self.assertEqual(candidate["class"], "pecl-manual-review")
-        self.assertEqual(candidate["affectedMinors"], [])
+        self.assertTrue(candidate["eligible"])
+        self.assertEqual(candidate["class"], "pecl-stable")
+        self.assertEqual(candidate["affectedMinors"], list(VERSIONS["versions"]))
         self.assertEqual(len(candidate["new"]["sha256"]), 64)
 
-    def test_pecl_minor_candidate_requires_manual_review(self) -> None:
+    def test_stable_pecl_minor_candidate_is_eligible(self) -> None:
         result = self.discover(
             latest={
                 **{n: r["version"] for n, r in VERSIONS["dependencies"].items()},
@@ -176,8 +177,15 @@ class CandidateTests(unittest.TestCase):
             }
         )
         candidate = result["candidates"][0]
-        self.assertFalse(candidate["eligible"])
-        self.assertEqual(candidate["class"], "pecl-manual-review")
+        self.assertTrue(candidate["eligible"])
+        self.assertEqual(candidate["class"], "pecl-stable")
+
+    def test_pecl_prerelease_is_never_selected(self) -> None:
+        versions = {name: row["version"] for name, row in VERSIONS["dependencies"].items()}
+        for version in ("6.4.0RC2", "6.4.0beta1", "6.4.0alpha1"):
+            with self.subTest(version=version):
+                result = self.discover(latest={**versions, "redis": version})
+                self.assertEqual(result["candidates"], [])
 
     def test_invalid_archive_is_warning_not_candidate(self) -> None:
         result = self.discover(

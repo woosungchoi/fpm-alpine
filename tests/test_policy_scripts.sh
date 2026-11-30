@@ -307,6 +307,25 @@ assert_not_contains "$fixture_dir/reports/dependency-freshness.md" "Alpine edge"
 assert_not_contains "$fixture_dir/reports/dependency-freshness.md" "--allow-untrusted"
 assert_not_contains "$fixture_dir/reports/dependency-freshness.md" "not pinned here"
 
+# Stable feed, defensive RC rejection, numeric upgrade and downgrade handling.
+cat > "$fixture_dir/bin/curl" <<'MOCK'
+#!/usr/bin/env bash
+case "${!#}" in
+  */imagick/stable.txt) echo 91.92.102 ;;
+  */redis/stable.txt) echo 82.0.0RC2 ;;
+  */apcu/stable.txt) echo 71.72.72 ;;
+  *) exit 1 ;;
+esac
+MOCK
+PATH="$fixture_dir/bin:$PATH" REPORT_DIR="$fixture_dir/stable-reports" \
+  DIGEST_RESOLVER_PATH=/bin/false VERSIONS_PATH="$fixture_dir/versions.json" \
+  VALIDATOR_PATH="$fixture_dir/validator" ./scripts/report-freshness.sh >/dev/null
+python3 - "$fixture_dir/stable-reports/dependency-freshness.json" <<'CHECK'
+import json, sys
+rows = {r["package"]: (r["status"], r["updateAvailable"]) for r in json.load(open(sys.argv[1]))["pecl"]}
+assert rows == {"imagick": ("ok", True), "redis": ("invalid_version", False), "apcu": ("ok", False)}
+CHECK
+
 assert_file scripts/create-dependency-freshness-issue.sh
 assert_executable scripts/create-dependency-freshness-issue.sh
 assert_contains scripts/create-dependency-freshness-issue.sh "gh issue create"

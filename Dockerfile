@@ -21,9 +21,10 @@ ARG APCU_URL
 ARG APCU_SHA256
 # Persistent runtime dependencies.
 RUN set -eux; \
+	apk upgrade --no-cache; \
 	apk add --no-cache \
 		bash \
-		ffmpeg \
+		'ffmpeg>=8.1.4-r0' \
 		ghostscript \
 		imagemagick; \
 	find /etc/fonts /usr/share/fonts -exec touch -h -d "@${SOURCE_DATE_EPOCH}" '{}' +; \

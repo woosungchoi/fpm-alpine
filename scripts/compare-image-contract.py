@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -55,7 +56,12 @@ def _validate(name: str, data: Any) -> list[str]:
     return errors
 
 
-def compare(baseline: Any, candidate: Any, expected_minor: str, approved: tuple = (), *, version_order=None) -> list[str]:
+def package_fingerprint(contract):
+    rows = json.dumps(contract["packageEvidence"], sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(rows.encode()).hexdigest()
+
+
+def compare(baseline: Any, candidate: Any, expected_minor: str, approved: tuple = (), *, version_order=None, reviewed_migrations=()) -> list[str]:
     errors = _validate("baseline", baseline) + _validate("candidate", candidate)
     if errors:
         return errors
@@ -63,7 +69,14 @@ def compare(baseline: Any, candidate: Any, expected_minor: str, approved: tuple 
         return errors + ["expected minor is invalid"]
     if tuple(map(int, candidate["phpVersion"].split("."))) < tuple(map(int, baseline["phpVersion"].split("."))):
         errors.append("PHP patch downgrade")
-    if version_order is not None:
+    reviewed = any(
+        migration["phpVersion"] == baseline["phpVersion"] == candidate["phpVersion"]
+        and migration["platform"] == baseline["platform"] == candidate["platform"]
+        and migration["before"] == package_fingerprint(baseline)
+        and migration["after"] == package_fingerprint(candidate)
+        for migration in reviewed_migrations
+    ) and version_order is not None
+    if version_order is not None and not reviewed:
         def alpine_branch(contract):
             release = next((r["version"] for r in contract["packageEvidence"] if r["name"] == "alpine-release"), "")
             match = re.fullmatch(r"(\d+\.\d+)\.\d+-r\d+", release)
@@ -76,7 +89,7 @@ def compare(baseline: Any, candidate: Any, expected_minor: str, approved: tuple 
     for name, row in (("baseline", baseline), ("candidate", candidate)):
         if not row["phpVersion"].startswith(expected_minor + "."):
             errors.append(f"{name} PHP minor mismatch")
-    if baseline["packages"] != candidate["packages"]:
+    if baseline["packages"] != candidate["packages"] and not reviewed:
         removed = sorted(set(baseline["packages"]) - set(candidate["packages"]))
         added = sorted(set(candidate["packages"]) - set(baseline["packages"]))
         errors.append(f"package set drift: removed={removed}, added={added}")
@@ -86,6 +99,8 @@ def compare(baseline: Any, candidate: Any, expected_minor: str, approved: tuple 
         for row in candidate["packageEvidence"]:
             prior = old.get(row["name"])
             if prior == row:
+                continue
+            if prior is None and reviewed:
                 continue
             transition = (row["name"], (prior or {}).get("version"), row["version"], row["architecture"])
             forward = False
@@ -157,19 +172,23 @@ def main() -> int:
     parser.add_argument("expected_minor")
     parser.add_argument("--approved-apk-transitions", type=Path, help="Explicit reviewed exact version transitions; default rejects all drift")
     parser.add_argument("--allow-apk-upgrades-with-image", help="Allow forward APK versions on the same Alpine branch; use this local candidate image for native APK ordering")
+    parser.add_argument("--reviewed-alpine-migrations", type=Path, help="Reviewed before/after package inventories for specific PHP versions and platforms")
     args = parser.parse_args()
     baseline = json.loads(Path(args.baseline).read_text())
     candidate = json.loads(Path(args.candidate).read_text())
     approved = load_approved_transitions(args.approved_apk_transitions) if args.approved_apk_transitions else ()
     order = apk_version_order(args.allow_apk_upgrades_with_image, candidate["platform"]) if args.allow_apk_upgrades_with_image else None
-    errors = compare(baseline, candidate, args.expected_minor, approved, version_order=order)
+    migrations = json.loads(args.reviewed_alpine_migrations.read_text()) if args.reviewed_alpine_migrations else []
+    errors = compare(baseline, candidate, args.expected_minor, approved, version_order=order, reviewed_migrations=migrations)
     if errors:
         for error in errors:
             print(f"image contract rejected: {error}")
         return 1
     before = {row["name"]: row for row in baseline["packageEvidence"]}
     for row in candidate["packageEvidence"]:
-        if before[row["name"]] != row:
+        if row["name"] not in before:
+            print(f"accepted_apk_addition={row['name']} {row['version']} ({row['architecture']})")
+        elif before[row["name"]] != row:
             print(f"accepted_apk_transition={row['name']} {before[row['name']]['version']} -> {row['version']} ({row['architecture']})")
     print(
         f"image_contract=PASS minor={args.expected_minor} platform={candidate['platform']}"

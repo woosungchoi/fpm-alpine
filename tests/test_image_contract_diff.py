@@ -121,6 +121,21 @@ class ContractTests(unittest.TestCase):
         with patch.object(self.module.subprocess,'check_output',side_effect=['sha256:'+'a'*64, 'maybe']):
             with self.assertRaises(ValueError):self.module.apk_version_order('candidate:local','linux/amd64')('1-r0','2-r0')
 
+    def test_reviewed_branch_migration_requires_both_exact_inventories(self):
+        base, candidate = self.alpine_pair()
+        candidate["packageEvidence"][0]["version"] = "3.25.0-r0"
+        candidate["packages"].insert(1, "sndio-libs")
+        candidate["packageEvidence"].insert(1, {"name": "sndio-libs", "version": "1.11.0-r0", "architecture": "x86_64"})
+        approval = dict(phpVersion=base["phpVersion"], platform=base["platform"],
+                        before=self.module.package_fingerprint(base), after=self.module.package_fingerprint(candidate))
+        options = dict(version_order=lambda a, b: "<", reviewed_migrations=[approval])
+        self.assertEqual(self.module.compare(base, candidate, "8.5", **options), [])
+        self.assertTrue(self.module.compare(base, {**candidate, "modules": ["Core"]}, "8.5", **options))
+        for field in ("before", "after", "phpVersion", "platform"):
+            with self.subTest(field=field):
+                options["reviewed_migrations"] = [{**approval, field: "mismatch"}]
+                self.assertTrue(self.module.compare(base, candidate, "8.5", **options))
+
     def test_wrong_apk_architecture_fails(self):
         candidate = {**BASE, "packageEvidence": [dict(row) for row in BASE["packageEvidence"]]}
         candidate["packageEvidence"][0]["architecture"] = "aarch64"

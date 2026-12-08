@@ -306,6 +306,7 @@ jobs:
             "$CANDIDATE_REPORT" \
             "$PHP_MINOR" \
             --approved-apk-transitions build/approved-apk-transitions.json \
+            --reviewed-alpine-migrations build/reviewed-alpine-migrations.json \
             --allow-apk-upgrades-with-image "$CANDIDATE_IMAGE"
 
       - name: Scan source-only image

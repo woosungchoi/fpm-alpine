@@ -14,5 +14,21 @@
     "after": "a56e10beb538984e0d4d700fab8b04728ed672f2542a412c7b61ed7255186b44",
     "review": "Alpine 3.24.4 to 3.25.0 adds sndio-libs 1.11.0-r0; PHP modules, iconv, FPM and media checks passed.",
     "evidence": "https://github.com/woosungchoi/fpm-alpine/actions/runs/48109135224"
+  },
+  {
+    "phpVersion": "8.3.37",
+    "platform": "linux/amd64",
+    "before": "e8fcb34ec71b13702bb55f157a689f0c30306279a298ad362c4849372b731525",
+    "after": "0e888ab31836592caa6cfbadb87545162980c7fb7aa8b8e124df46388ba7482d",
+    "review": "Alpine 3.24.4 to 3.25.0 adds sndio-libs 1.11.0-r0; PHP modules, iconv, FPM and media checks passed.",
+    "evidence": "https://github.com/woosungchoi/fpm-alpine/actions/runs/48379943917"
+  },
+  {
+    "phpVersion": "8.3.37",
+    "platform": "linux/arm64",
+    "before": "39845d9c62f3e90aa054314d427f459641c9130d2db20db9e5aeecc41b5fbecc",
+    "after": "3c60e66d49d33dd88bf56b0499fc0e12ca75e5635eba1f9d5004d5e37c971fe2",
+    "review": "Alpine 3.24.4 to 3.25.0 adds sndio-libs 1.11.0-r0; PHP modules, iconv, FPM and media checks passed.",
+    "evidence": "https://github.com/woosungchoi/fpm-alpine/actions/runs/48379943917"
   }
 ]

@@ -145,6 +145,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Isolate public image pulls from runner credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker_config="$(mktemp -d "$RUNNER_TEMP/docker-smoke.XXXXXXXX")"
+          echo "DOCKER_CONFIG=$docker_config" >> "$GITHUB_ENV"
+
       - name: Require native runner architecture
         shell: bash
         env:

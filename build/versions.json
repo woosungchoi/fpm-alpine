@@ -31,7 +31,7 @@
     "8.2": {
       "minor": "8.2",
       "patch": "8.2.36",
-      "base_image": "php:8.2-fpm-alpine@sha256:7e2cb8e4ba3953ed366f4f39001ce23598690f34c563b23f86db30fb242279af",
+      "base_image": "php:8.2-fpm-alpine@sha256:5fc2ea7715c2806e0de114895ecb03ba49090288040fa31aefcf9ec947f9c69c",
       "support": "security-only",
       "eol": "2026-12-31"
     },

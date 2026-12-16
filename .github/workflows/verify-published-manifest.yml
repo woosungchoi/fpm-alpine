@@ -42,6 +42,8 @@ jobs:
       - name: Verify published manifest
         env:
           IMAGE_REF: ${{ matrix.image_ref }}
+          # Inspect public tags without inheriting the hosted runner's Docker Hub login.
+          DOCKER_CONFIG: ${{ runner.temp }}/public-manifest
           MANIFEST_RETRY_ATTEMPTS: "5"
           MANIFEST_RETRY_DELAY_SECONDS: "20"
         run: ./scripts/report-manifest.sh "$IMAGE_REF"

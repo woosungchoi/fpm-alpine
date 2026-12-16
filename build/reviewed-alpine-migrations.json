@@ -51,9 +51,9 @@
     "phpVersion": "8.4.28",
     "platform": "linux/amd64",
     "before": "e8fcb34ec71b13702bb55f157a689f0c30306279a298ad362c4849372b731525",
-    "after": "06ad73616d868b7ad8d0ff17904d75bd7a0ea1a231bbf862c702ee168b7fbf9c",
-    "review": "Alpine 3.24.4 to 3.25.1 adds sndio-libs 1.11.0-r0; PHP modules, iconv, FPM and media checks passed.",
-    "evidence": "https://github.com/woosungchoi/fpm-alpine/actions/runs/49851479106"
+    "after": "122bf22347904c4de44622242028876a91e47ba0884cdd2ac644f31ea79db1aa",
+    "review": "Alpine 3.24.4 to 3.25.1 adds sndio-libs 1.11.0-r0 with ImageMagick 7.1.2.38-r0 and libtasn1 4.21.0-r1; PHP modules, iconv, FPM and media checks passed.",
+    "evidence": "https://github.com/woosungchoi/fpm-alpine/actions/runs/49900333427"
   },
   {
     "phpVersion": "8.4.28",

@@ -440,6 +440,9 @@ assert_contains .github/workflows/verify-published-manifest.yml "issues: write"
 assert_contains .github/workflows/verify-published-manifest.yml "Create issue on manifest verification failure"
 assert_contains .github/workflows/verify-published-manifest.yml "scripts/create-manifest-failure-issue.sh"
 assert_contains .github/workflows/verify-published-manifest.yml "manifest-failure"
+# Public checks must not use Docker Hub credentials inherited from a hosted runner.
+assert_contains .github/workflows/smoke-test.yml 'echo "DOCKER_CONFIG=$docker_config" >> "$GITHUB_ENV"'
+assert_contains .github/workflows/verify-published-manifest.yml 'DOCKER_CONFIG: ${{ runner.temp }}/public-manifest'
 assert_contains docs/ci-operations.md 'opens or updates a `manifest-failure` issue'
 
 assert_file .github/workflows/sync-dockerhub-metadata.yml

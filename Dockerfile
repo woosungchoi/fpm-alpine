@@ -50,7 +50,10 @@ RUN set -eux; \
 # errors and checksum mismatches still fail closed before extraction.
 # Build every non-Alpine source from an approved archive and verify it before extraction.
 RUN set -eux; \
+	mbstringDeps=''; \
+	if ! php -r 'exit(extension_loaded("mbstring") ? 0 : 1);'; then mbstringDeps=oniguruma-dev; fi; \
 	apk add --no-cache --virtual .build-deps \
+		$mbstringDeps \
 		$PHPIZE_DEPS \
 		coreutils \
 		curl \
@@ -65,6 +68,7 @@ RUN set -eux; \
 	mkdir -p /usr/src/vendor; \
 	docker-php-source extract; \
 	cd /usr/src/php; \
+	if [ -n "$mbstringDeps" ]; then docker-php-ext-install -j "$(nproc)" --ini-name 00-mbstring.ini mbstring; fi; \
 	docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
 	docker-php-ext-configure intl; \
 	docker-php-ext-install -j "$(nproc)" bcmath exif gd intl mysqli zip pdo pdo_mysql; \
@@ -95,6 +99,7 @@ RUN set -eux; \
 	apk info -e .wordpress-phpexts-rundeps=1; \
 	grep -F "C:Q1$rundepsChecksum" /lib/apk/db/installed; \
 	apk del --no-network .build-deps; \
+	php -r 'exit(extension_loaded("mbstring") && mb_strlen("한글", "UTF-8") === 2 ? 0 : 1);'; \
 	! { ldd "$extDir"/*.so | grep 'not found'; }; \
 	php -v; \
 	php -m >/dev/null; \

@@ -7,10 +7,11 @@ mkdir($root, 0700);
 try {
     require_ok(PHP_SAPI === 'fpm-fcgi', 'FPM SAPI required');
     $extensions = [];
-    foreach (['bcmath','exif','gd','intl','mysqli','zip','pdo','pdo_mysql','imagick','redis','apcu','Zend OPcache'] as $name) {
+    foreach (['bcmath','exif','mbstring','gd','intl','mysqli','zip','pdo','pdo_mysql','imagick','redis','apcu','Zend OPcache'] as $name) {
         require_ok(extension_loaded($name), "missing extension: $name");
         $extensions[$name] = phpversion($name);
     }
+    require_ok(mb_strlen('한글', 'UTF-8') === 2 && mb_substr('한글', 1, 1, 'UTF-8') === '글', 'UTF-8 mbstring');
     $ini = [];
     foreach (['opcache.enable','opcache.memory_consumption','opcache.interned_strings_buffer',
               'opcache.max_accelerated_files','opcache.revalidate_freq','opcache.jit','opcache.jit_buffer_size',

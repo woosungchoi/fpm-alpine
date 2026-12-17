@@ -4,7 +4,7 @@ This document defines branch and tag behavior. [SUPPORT.md](./SUPPORT.md) is the
 
 ## Branch roles
 
-- `main` is the only active source branch and the GitHub default branch.
+- `main` is the publication source and GitHub default branch. The `8.6` branch tracks the manually released preview.
 - Annotated `archive/php-<minor>-final-branch` tags preserve former version-branch tips.
 - A branch or tag existing in the repository or registry does not by itself mean that the line is supported.
 - PHP 7.4 / former `master` is frozen, unsupported history; the remote `master` branch has been removed.
@@ -14,12 +14,12 @@ Support, security-only, frozen, and unsupported status is defined only in [SUPPO
 ## Docker Hub tag policy
 
 - Production users should pin an explicit tag such as `woosungchoi/fpm-alpine:8.5`.
-- Docker Hub exposes exactly four moving aliases: `8.2`, `8.3`, `8.4`, and `8.5`.
+- Docker Hub requires four stable aliases and permits the separate `8.6` preview. Stable aliases include `8.2`, `8.3`, `8.4`, and `8.5`.
 - Canary, immutable release/source, provenance, signature, archive, and rollback subjects are retained in GHCR instead of Docker Hub.
 - There is intentionally no `latest` tag. Consumers must select a PHP line explicitly.
 - GitHub Actions is the sole publisher for supported release targets on Docker Hub and GHCR.
 - Docker Hub Automatic Builds and legacy publication hooks are removed.
-- The public Docker Hub tag verifier fails on any missing active alias or any additional tag.
+- The public Docker Hub tag verifier fails on any missing active alias or any tag outside these five aliases.
 
 ## Change policy
 

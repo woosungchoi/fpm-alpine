@@ -41,10 +41,20 @@ What that means in practice:
 
 ## Docker tags / Docker Hub notes
 
-- Docker Hub exposes exactly `8.2`, `8.3`, `8.4`, and `8.5`
+- Docker Hub requires `8.2`, `8.3`, `8.4`, and `8.5` and permits the separate `8.6` preview
 - Explicit active-minor tags or resolved digests remain the production contract
 - No `latest`, canary, immutable, source, frozen, or legacy tag is published on Docker Hub
 - GHCR retains non-moving canary, immutable, provenance, signature, archive, and rollback evidence
+
+### PHP 8.6 preview
+
+The `8.6` branch tracks the preview. Dispatch `php86.yml` on reviewed `main` to publish
+`woosungchoi/fpm-alpine:8.6` and `ghcr.io/woosungchoi/fpm-alpine:8.6`.
+Native AMD64 and ARM64 runners build twice, compare OCI digests, test FastCGI and
+scan the exact artifacts before promotion. Pin the resulting index digest.
+Review and refresh `build/php86.env` manually. Imagick and APCu use checksummed
+upstream commits and Redis uses a release candidate for PHP 8.6 compatibility.
+This line is outside stable dependency automation and the weekly provenance checks.
 
 Safe rule for production use:
 
@@ -71,7 +81,7 @@ See [docs/ci-operations.md](./docs/ci-operations.md) for the active publishing a
 The daily manifest workflow observes active Docker Hub moving aliases by exact digest:
 
 - `verify-published-manifest` runs after `main` pushes, on a schedule, and on manual dispatch.
-- The workflow verifies the four active Docker Hub tags for `linux/amd64` and `linux/arm64`, and its exact-set guard rejects every additional public tag after enforcement is enabled.
+- The workflow verifies the four active Docker Hub tags for `linux/amd64` and `linux/arm64`, and its exact-set guard rejects additional public tags except the optional `8.6` preview after enforcement is enabled.
 - Each run writes a GitHub Actions step summary and uploads manifest report artifacts containing the observed tag digest, per-platform digests, and attestation/metadata manifest entries when present.
 - It resolves each moving tag once, then retries raw reads against the frozen digest. This run verifies platform presence only; attestation entries are inventory and do not imply signature, provenance, SBOM, runtime or vulnerability validation.
 - `published-runtime-smoke` separately runs weekly, on manual dispatch, and on PRs changing its verification path. It reuses `verify-published-dockerhub-image.sh`, `verify-image-parity.py` and `scan-image.sh` to reverify frozen subjects: protected-history source labels, provenance, SBOM presence, FastCGI/media runtime for amd64/arm64, APK version/architecture evidence, registry config/layer parity and fixable-CRITICAL vulnerabilities.

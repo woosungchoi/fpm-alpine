@@ -17,11 +17,12 @@ API_BASE = "https://hub.docker.com/v2"
 AUTH_URL = f"{API_BASE}/auth/token"
 TAGS_URL = f"{API_BASE}/repositories/{REPOSITORY}/tags?page_size=100"
 KEEP_TAGS = ("8.2", "8.3", "8.4", "8.5")
+PREVIEW_TAGS = ("8.6",)
 HTTP_TIMEOUT_SECONDS = 30
 CONFIRMATION = "DELETE NON-ACTIVE DOCKER HUB TAGS"
 DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 CLASSIFIERS = (
-    ("keep", re.compile(r"^8\.[2-5]$")),
+    ("keep", re.compile(r"^8\.[2-6]$")),
     ("canary", re.compile(r"^canary-8\.[2-5]-[1-9][0-9]*-[1-9][0-9]*$")),
     ("immutable-release", re.compile(r"^8\.[2-5]\.[0-9]+-[0-9]{8}-[0-9a-f]{64}$")),
     ("immutable-source", re.compile(r"^sha-8\.[2-5]-[0-9a-f]{12}-[0-9a-f]{64}$")),
@@ -169,7 +170,7 @@ def verify_exact_surface(inventory: list[dict[str, Any]]) -> None:
     names = {row["name"] for row in canonical_inventory(inventory)}
     expected = set(KEEP_TAGS)
     missing = sorted(expected - names)
-    unexpected = sorted(names - expected)
+    unexpected = sorted(names - expected - set(PREVIEW_TAGS))
     if missing:
         raise PolicyError("missing required Docker Hub tags: " + ", ".join(missing))
     if unexpected:
@@ -181,7 +182,7 @@ def build_deletion_plan(inventory: list[dict[str, Any]]) -> dict[str, Any]:
     classified = [(classify_tag(row["name"]), row) for row in canonical]
     keep = [row for label, row in classified if label == "keep"]
     keep_names = sorted(row["name"] for row in keep)
-    if keep_names != list(KEEP_TAGS):
+    if not set(KEEP_TAGS).issubset(keep_names):
         missing = sorted(set(KEEP_TAGS) - set(keep_names))
         raise PolicyError("missing required Docker Hub tags: " + ", ".join(missing))
     delete = [dict(row, classification=label) for label, row in classified if label != "keep"]
@@ -190,7 +191,7 @@ def build_deletion_plan(inventory: list[dict[str, Any]]) -> dict[str, Any]:
         "schema_version": 1,
         "repository": REPOSITORY,
         "inventory_sha256": inventory_sha256(canonical),
-        "keep_tags": list(KEEP_TAGS),
+        "keep_tags": keep_names,
         "keep": keep,
         "delete": delete,
     }

@@ -117,7 +117,18 @@ class DockerHubTagPolicyTests(unittest.TestCase):
         self.assertEqual(opener.requests[0][0].get_method(), "GET")
         self.assertNotIn("Authorization", dict(opener.requests[0][0].header_items()))
 
-    def test_exact_surface_requires_only_four_moving_tags(self):
+    def test_preview_is_optional_and_protected(self):
+        preview = tag("8.6", "c")
+        plan = module.build_deletion_plan(self.inventory + [preview])
+        self.assertIn("8.6", plan["keep_tags"])
+        self.assertNotIn("8.6", [row["name"] for row in plan["delete"]])
+        module.verify_exact_surface(plan["keep"])
+        with self.assertRaisesRegex(module.PolicyError, "missing"):
+            module.verify_exact_surface(plan["keep"][1:])
+        with self.assertRaisesRegex(module.PolicyError, "unexpected"):
+            module.verify_exact_surface(plan["keep"] + [tag("8.7", "d")])
+
+    def test_exact_surface_requires_four_moving_tags(self):
         keep = [row for row in self.inventory if row["name"] in module.KEEP_TAGS]
         module.verify_exact_surface(keep)
         with self.assertRaisesRegex(module.PolicyError, "unexpected"):

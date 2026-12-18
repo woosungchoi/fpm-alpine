@@ -37,8 +37,8 @@
     },
     "8.3": {
       "minor": "8.3",
-      "patch": "8.3.37",
-      "base_image": "php:8.3-fpm-alpine@sha256:c8f8593595e14091f783372428a28841ec77a4604378ebcaaae5c0471af5fe7a",
+      "patch": "8.3.38",
+      "base_image": "php:8.3-fpm-alpine@sha256:8cc9700b362a7bf73b510dfa71cae2dd51aafc5899b2a05f12eda316c48c9a06",
       "support": "security-only",
       "eol": "2027-12-31"
     },

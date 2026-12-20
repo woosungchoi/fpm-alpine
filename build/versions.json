@@ -44,8 +44,8 @@
     },
     "8.4": {
       "minor": "8.4",
-      "patch": "8.4.28",
-      "base_image": "php:8.4-fpm-alpine@sha256:79111088ee21accdd4e28b7875cfeebc8d944e9c2a79857d1332fb0adc2d3856",
+      "patch": "8.4.29",
+      "base_image": "php:8.4-fpm-alpine@sha256:ff9e382560ae37f74671aacae0803d72bb60604a6b06e196be4adc3bf80a9b5c",
       "support": "active",
       "eol": "2028-12-31"
     },

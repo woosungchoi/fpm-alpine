@@ -70,7 +70,9 @@ def compare(baseline: Any, candidate: Any, expected_minor: str, approved: tuple 
     if tuple(map(int, candidate["phpVersion"].split("."))) < tuple(map(int, baseline["phpVersion"].split("."))):
         errors.append("PHP patch downgrade")
     reviewed = any(
-        migration["phpVersion"] == baseline["phpVersion"] == candidate["phpVersion"]
+        # A legacy review covers only an unchanged PHP patch.
+        migration.get("fromPhpVersion", migration["phpVersion"]) == baseline["phpVersion"]
+        and migration["phpVersion"] == candidate["phpVersion"]
         and migration["platform"] == baseline["platform"] == candidate["platform"]
         and migration["before"] == package_fingerprint(baseline)
         and migration["after"] == package_fingerprint(candidate)

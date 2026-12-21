@@ -136,6 +136,24 @@ class ContractTests(unittest.TestCase):
                 options["reviewed_migrations"] = [{**approval, field: "mismatch"}]
                 self.assertTrue(self.module.compare(base, candidate, "8.5", **options))
 
+    def test_alpine_migration_with_php_patch_requires_exact_version_pair(self):
+        base, candidate = self.alpine_pair()
+        candidate["packageEvidence"][0]["version"] = "3.25.0-r0"
+        candidate["phpVersion"] = "8.5.9"
+        approval = dict(phpVersion=candidate["phpVersion"], platform=base["platform"],
+                        before=self.module.package_fingerprint(base), after=self.module.package_fingerprint(candidate))
+        options = dict(version_order=lambda a, b: "<", reviewed_migrations=[approval])
+        self.assertTrue(self.module.compare(base, candidate, "8.5", **options))
+        approval["fromPhpVersion"] = base["phpVersion"]
+        self.assertEqual(self.module.compare(base, candidate, "8.5", **options), [])
+        for field in ("fromPhpVersion", "phpVersion", "before", "after", "platform"):
+            with self.subTest(field=field):
+                other = {**options, "reviewed_migrations": [{**approval, field: "mismatch"}]}
+                self.assertTrue(self.module.compare(base, candidate, "8.5", **other))
+        self.assertTrue(self.module.compare(base, {**candidate, "fpmConfigValid": False}, "8.5", **options))
+        approval["phpVersion"] = "8.5.7"
+        self.assertIn("PHP patch downgrade", self.module.compare(base, {**candidate, "phpVersion": "8.5.7"}, "8.5", **options))
+
     def test_wrong_apk_architecture_fails(self):
         candidate = {**BASE, "packageEvidence": [dict(row) for row in BASE["packageEvidence"]]}
         candidate["packageEvidence"][0]["architecture"] = "aarch64"

@@ -12,9 +12,9 @@
       "sha256": "0d5141f634bd1db6c1ddcda053d25ecf2c4fc1c395430d534fd3f8d51dd7f0b5"
     },
     "apcu": {
-      "version": "5.1.28",
-      "url": "https://pecl.php.net/get/apcu-5.1.28.tgz",
-      "sha256": "ca9c1820810a168786f8048a4c3f8c9e3fd941407ad1553259fb2e30b5f057bf"
+      "version": "5.2.0",
+      "url": "https://pecl.php.net/get/apcu-5.2.0.tgz",
+      "sha256": "3ee4330c8405c30f2befa8af0824d634cd8a08abf0393f999a56d2e44069281b"
     }
   },
   "runtimeContracts": {
@@ -38,21 +38,21 @@
     "8.3": {
       "minor": "8.3",
       "patch": "8.3.38",
-      "base_image": "php:8.3-fpm-alpine@sha256:8cc9700b362a7bf73b510dfa71cae2dd51aafc5899b2a05f12eda316c48c9a06",
+      "base_image": "php:8.3-fpm-alpine@sha256:2034c02a428d1d63db405617ee61a5c2d8562fbecd4b05782c6324c87f2d2939",
       "support": "security-only",
       "eol": "2027-12-31"
     },
     "8.4": {
       "minor": "8.4",
-      "patch": "8.4.28",
-      "base_image": "php:8.4-fpm-alpine@sha256:79111088ee21accdd4e28b7875cfeebc8d944e9c2a79857d1332fb0adc2d3856",
+      "patch": "8.4.29",
+      "base_image": "php:8.4-fpm-alpine@sha256:d17ceb771c11fd5d5afa8c5a520224a0dc21fa9ed86800e5d7d0b5dd53305a8f",
       "support": "active",
       "eol": "2028-12-31"
     },
     "8.5": {
       "minor": "8.5",
-      "patch": "8.5.13",
-      "base_image": "php:8.5-fpm-alpine@sha256:51414d5291758fe27f58a64c7e8a078465d32cc7dcef7bda803f5b36019802e0",
+      "patch": "8.5.14",
+      "base_image": "php:8.5-fpm-alpine@sha256:5773ad51c021843cfb14c27c52b65ac090eb246ff49e46431379dee1b4cefe9c",
       "support": "active",
       "eol": "2029-12-31"
     }

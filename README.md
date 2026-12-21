@@ -52,8 +52,9 @@ The `8.6` branch tracks the preview. Dispatch `php86.yml` on reviewed `main` to 
 `woosungchoi/fpm-alpine:8.6` and `ghcr.io/woosungchoi/fpm-alpine:8.6`.
 Native AMD64 and ARM64 runners build twice, compare OCI digests, test FastCGI and
 scan the exact artifacts before promotion. Pin the resulting index digest.
-Review and refresh `build/php86.env` manually. Imagick and APCu use checksummed
-upstream commits and Redis uses a release candidate for PHP 8.6 compatibility.
+Review and refresh `build/php86.env` manually. APCu uses the stable
+[PECL 5.2.0 release](https://pecl.php.net/package/apcu/5.2.0). Imagick uses a pinned
+upstream commit and Redis uses a release candidate for PHP 8.6 compatibility.
 This line is outside stable dependency automation and the weekly provenance checks.
 
 Safe rule for production use:

@@ -62,5 +62,21 @@
     "after": "c6c5d5ac66a9ca9a88f31bb18139033e99b6714f99222f071f770133a36b281a",
     "review": "Alpine 3.24.4 to 3.25.1 adds sndio-libs 1.11.0-r0; PHP modules, iconv, FPM and media checks passed.",
     "evidence": "https://github.com/woosungchoi/fpm-alpine/actions/runs/49851479106"
+  },
+  {
+    "phpVersion": "8.4.28",
+    "platform": "linux/amd64",
+    "before": "e8fcb34ec71b13702bb55f157a689f0c30306279a298ad362c4849372b731525",
+    "after": "ed5025c488089ccb05f377b29b71f1eecd5c766f1ae1f06a3e36c5cdb72c5083",
+    "review": "Alpine 3.24.4 to 3.25.1 with sndio-libs 1.11.0-r0, apk-tools 3.0.13-r0 and BusyBox 1.38.0-r13. PHP modules, iconv, FastCGI and media checks passed.",
+    "evidence": "https://github.com/woosungchoi/fpm-alpine/actions/runs/50698493609"
+  },
+  {
+    "phpVersion": "8.4.28",
+    "platform": "linux/arm64",
+    "before": "39845d9c62f3e90aa054314d427f459641c9130d2db20db9e5aeecc41b5fbecc",
+    "after": "e85c7790476da7d7597d1503d39224a2292f745054a4e55f14a9b4d7125ccff5",
+    "review": "Alpine 3.24.4 to 3.25.1 with sndio-libs 1.11.0-r0, apk-tools 3.0.13-r0 and BusyBox 1.38.0-r13. PHP modules, iconv, FastCGI and media checks passed.",
+    "evidence": "https://github.com/woosungchoi/fpm-alpine/actions/runs/50698493609"
   }
 ]

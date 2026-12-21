@@ -14,6 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = json.loads((ROOT / "build/versions.json").read_text())
+APCU_PREFIX, APCU_PATCH = VERSIONS["dependencies"]["apcu"]["version"].rsplit(".", 1)
+NEXT_APCU = f"{APCU_PREFIX}.{int(APCU_PATCH) + 1}"
 POLICY = json.loads((ROOT / "build/automation-policy.json").read_text())
 
 
@@ -191,7 +193,7 @@ class CandidateTests(unittest.TestCase):
         result = self.discover(
             latest={
                 **{n: r["version"] for n, r in VERSIONS["dependencies"].items()},
-                "apcu": "5.1.29",
+                "apcu": NEXT_APCU,
             },
             archives={"apcu": b"<html>upstream error</html>"},
         )

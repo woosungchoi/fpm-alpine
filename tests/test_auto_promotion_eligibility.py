@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = json.loads((ROOT / "build/versions.json").read_text())
+APCU_PREFIX, APCU_PATCH = VERSIONS["dependencies"]["apcu"]["version"].rsplit(".", 1)
+NEXT_APCU = f"{APCU_PREFIX}.{int(APCU_PATCH) + 1}"
 POLICY = json.loads((ROOT / "build/automation-policy.json").read_text())
 
 
@@ -41,8 +43,8 @@ class PromotionEligibilityTests(unittest.TestCase):
     def test_stable_pecl_update_selects_all_minors(self) -> None:
         head = copy.deepcopy(VERSIONS)
         row = head["dependencies"]["apcu"]
-        row["version"] = "5.1.29"
-        row["url"] = "https://pecl.php.net/get/apcu-5.1.29.tgz"
+        row["version"] = NEXT_APCU
+        row["url"] = f"https://pecl.php.net/get/apcu-{NEXT_APCU}.tgz"
         row["sha256"] = "c" * 64
         result = self.module.evaluate(
             VERSIONS, head, POLICY, ["build/versions.json"], "a" * 40

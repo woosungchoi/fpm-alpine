@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = json.loads((ROOT / "build/versions.json").read_text())
+APCU_PREFIX, APCU_PATCH = VERSIONS["dependencies"]["apcu"]["version"].rsplit(".", 1)
+NEXT_APCU = f"{APCU_PREFIX}.{int(APCU_PATCH) + 1}"
 POLICY_PATH = ROOT / "build/automation-policy.json"
 
 
@@ -142,8 +144,8 @@ class DependencyAutomationTests(unittest.TestCase):
     def test_wrong_dependency_host_is_rejected(self) -> None:
         head = copy.deepcopy(VERSIONS)
         head["dependencies"]["apcu"] = {
-            "version": "5.1.29",
-            "url": "https://example.invalid/apcu-5.1.29.tgz",
+            "version": NEXT_APCU,
+            "url": f"https://example.invalid/apcu-{NEXT_APCU}.tgz",
             "sha256": "e" * 64,
         }
         self.assertFalse(self.classify(head)["eligible"])
@@ -160,8 +162,8 @@ class DependencyAutomationTests(unittest.TestCase):
         head = copy.deepcopy(VERSIONS)
         head["versions"]["8.5"]["base_image"] = "php:8.5-fpm-alpine@sha256:" + "1" * 64
         head["dependencies"]["apcu"] = {
-            "version": "5.1.29",
-            "url": "https://pecl.php.net/get/apcu-5.1.29.tgz",
+            "version": NEXT_APCU,
+            "url": f"https://pecl.php.net/get/apcu-{NEXT_APCU}.tgz",
             "sha256": "2" * 64,
         }
         result = self.classify(head)

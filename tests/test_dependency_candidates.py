@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = json.loads((ROOT / "build/versions.json").read_text())
 APCU_PREFIX, APCU_PATCH = VERSIONS["dependencies"]["apcu"]["version"].rsplit(".", 1)
 NEXT_APCU = f"{APCU_PREFIX}.{int(APCU_PATCH) + 1}"
+REDIS_MAJOR, REDIS_MINOR, _ = VERSIONS["dependencies"]["redis"]["version"].split(".")
+NEXT_REDIS = f"{REDIS_MAJOR}.{int(REDIS_MINOR) + 1}.0"
 POLICY = json.loads((ROOT / "build/automation-policy.json").read_text())
 
 
@@ -175,7 +177,7 @@ class CandidateTests(unittest.TestCase):
         result = self.discover(
             latest={
                 **{n: r["version"] for n, r in VERSIONS["dependencies"].items()},
-                "redis": "6.4.0",
+                "redis": NEXT_REDIS,
             }
         )
         candidate = result["candidates"][0]
@@ -184,7 +186,8 @@ class CandidateTests(unittest.TestCase):
 
     def test_pecl_prerelease_is_never_selected(self) -> None:
         versions = {name: row["version"] for name, row in VERSIONS["dependencies"].items()}
-        for version in ("6.4.0RC2", "6.4.0beta1", "6.4.0alpha1"):
+        for suffix in ("RC2", "beta1", "alpha1"):
+            version = NEXT_REDIS + suffix
             with self.subTest(version=version):
                 result = self.discover(latest={**versions, "redis": version})
                 self.assertEqual(result["candidates"], [])

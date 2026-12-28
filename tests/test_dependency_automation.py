@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = json.loads((ROOT / "build/versions.json").read_text())
 APCU_PREFIX, APCU_PATCH = VERSIONS["dependencies"]["apcu"]["version"].rsplit(".", 1)
 NEXT_APCU = f"{APCU_PREFIX}.{int(APCU_PATCH) + 1}"
+REDIS_MAJOR, REDIS_MINOR, _ = VERSIONS["dependencies"]["redis"]["version"].split(".")
+NEXT_REDIS = f"{REDIS_MAJOR}.{int(REDIS_MINOR) + 1}.0"
 POLICY_PATH = ROOT / "build/automation-policy.json"
 
 
@@ -133,8 +135,8 @@ class DependencyAutomationTests(unittest.TestCase):
     def test_stable_pecl_minor_bump_is_eligible(self) -> None:
         head = copy.deepcopy(VERSIONS)
         head["dependencies"]["redis"] = {
-            "version": "6.4.0",
-            "url": "https://pecl.php.net/get/redis-6.4.0.tgz",
+            "version": NEXT_REDIS,
+            "url": f"https://pecl.php.net/get/redis-{NEXT_REDIS}.tgz",
             "sha256": "d" * 64,
         }
         result = self.classify(head)

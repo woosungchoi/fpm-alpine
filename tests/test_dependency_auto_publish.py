@@ -173,13 +173,16 @@ class PublisherSelectionTests(unittest.TestCase):
 
     def test_stable_pecl_publish_selects_all_supported_minors(self) -> None:
         self.versions = json.loads(self.git("show", f"{self.base}:build/versions.json"))
+        major, minor, _ = self.versions["dependencies"]["redis"]["version"].split(".")
+        next_redis = f"{major}.{int(minor) + 1}.0"
         self.versions["dependencies"]["redis"] = {
-            "version": "6.4.0",
-            "url": "https://pecl.php.net/get/redis-6.4.0.tgz",
+            "version": next_redis,
+            "url": f"https://pecl.php.net/get/redis-{next_redis}.tgz",
             "sha256": "d" * 64,
         }
         result = self.select()
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.outputs["should_publish"], "true")
         rows = json.loads(self.outputs["matrix"])["include"]
         self.assertEqual([row["php_minor"] for row in rows], list(self.versions["versions"]))
 

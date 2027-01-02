@@ -8,7 +8,7 @@ Multi-architecture PHP-FPM Alpine images for WordPress, Gnuboard, Rhymix, and re
 - There is intentionally no `latest`, canary, immutable, source, frozen, or legacy tag on Docker Hub.
 - Non-moving canary, immutable release/source, provenance, signature, archive, and rollback evidence is retained in GHCR.
 
-Each active tag is published for `linux/amd64` and `linux/arm64`. Docker Hub moving aliases are promoted without rebuilding from verified GHCR canary subjects and checked for platform config/layer parity.
+Each active tag is published for `linux/amd64` and `linux/arm64`. The production workflow pushes one multi-platform build to Docker Hub and GHCR and verifies the same index digest and both architectures in each registry.
 
 ## Source, support, and security
 
@@ -28,7 +28,7 @@ The image extends upstream PHP-FPM Alpine with ffmpeg and the PHP extensions req
 ## Usage
 
 ```console
-docker pull woosungchoi/fpm-alpine:8.5
+docker pull woosungchoi/fpm-alpine:8.6
 ```
 
 For reproducible deployment, resolve and pin the selected tag's digest rather than relying on a moving tag.

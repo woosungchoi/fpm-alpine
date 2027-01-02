@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "dependencies": {
     "imagick": {
-      "version": "3.8.1",
-      "url": "https://pecl.php.net/get/imagick-3.8.1.tgz",
-      "sha256": "3a3587c0a524c17d0dad9673a160b90cd776e836838474e173b549ed864352ee"
+      "version": "3.8.2",
+      "url": "https://pecl.php.net/get/imagick-3.8.2.tgz",
+      "sha256": "412005dea370480cbe0ac66b616331d29cbed015f7304bdc1259f6774d9d9948"
     },
     "redis": {
       "version": "6.4.0",
@@ -55,6 +55,13 @@
       "base_image": "php:8.5-fpm-alpine@sha256:5773ad51c021843cfb14c27c52b65ac090eb246ff49e46431379dee1b4cefe9c",
       "support": "active",
       "eol": "2029-12-31"
+    },
+    "8.6": {
+      "minor": "8.6",
+      "patch": "8.6.1",
+      "base_image": "php:8.6-fpm-alpine@sha256:c4b07d9447585a52c9a8436ef86b416be68c9ba69cc6cfc174ad5a274be76499",
+      "support": "active",
+      "eol": "2030-12-31"
     }
   }
 }

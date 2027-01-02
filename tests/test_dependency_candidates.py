@@ -14,6 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = json.loads((ROOT / "build/versions.json").read_text())
+IMAGICK_PREFIX, IMAGICK_PATCH = VERSIONS["dependencies"]["imagick"]["version"].rsplit(".", 1)
+NEXT_IMAGICK = f"{IMAGICK_PREFIX}.{int(IMAGICK_PATCH) + 1}"
 APCU_PREFIX, APCU_PATCH = VERSIONS["dependencies"]["apcu"]["version"].rsplit(".", 1)
 NEXT_APCU = f"{APCU_PREFIX}.{int(APCU_PATCH) + 1}"
 REDIS_MAJOR, REDIS_MINOR, _ = VERSIONS["dependencies"]["redis"]["version"].split(".")
@@ -162,7 +164,7 @@ class CandidateTests(unittest.TestCase):
         result = self.discover(
             latest={
                 **{n: r["version"] for n, r in VERSIONS["dependencies"].items()},
-                "imagick": "3.8.2",
+                "imagick": NEXT_IMAGICK,
             },
             archives={"imagick": archive},
         )

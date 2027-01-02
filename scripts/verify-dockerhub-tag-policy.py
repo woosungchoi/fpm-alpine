@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify that Docker Hub exposes exactly the four active moving tags."""
+"""Verify that Docker Hub exposes exactly the five active moving tags."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from dockerhub_tag_policy import KEEP_TAGS, PREVIEW_TAGS, fetch_inventory, inventory_sha256, verify_exact_surface
+from dockerhub_tag_policy import KEEP_TAGS, fetch_inventory, inventory_sha256, verify_exact_surface
 
 
 def main() -> int:
@@ -24,7 +24,7 @@ def main() -> int:
         "tag_count": len(inventory),
         "tags": [row["name"] for row in inventory],
         "expected_tags": list(KEEP_TAGS),
-        "optional_tags": list(PREVIEW_TAGS),
+        "optional_tags": [],
         "inventory_sha256": inventory_sha256(inventory),
     }
     if args.json_output:

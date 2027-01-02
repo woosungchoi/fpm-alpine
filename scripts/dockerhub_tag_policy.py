@@ -16,16 +16,15 @@ REPOSITORY = "woosungchoi/fpm-alpine"
 API_BASE = "https://hub.docker.com/v2"
 AUTH_URL = f"{API_BASE}/auth/token"
 TAGS_URL = f"{API_BASE}/repositories/{REPOSITORY}/tags?page_size=100"
-KEEP_TAGS = ("8.2", "8.3", "8.4", "8.5")
-PREVIEW_TAGS = ("8.6",)
+KEEP_TAGS = ("8.2", "8.3", "8.4", "8.5", "8.6")
 HTTP_TIMEOUT_SECONDS = 30
 CONFIRMATION = "DELETE NON-ACTIVE DOCKER HUB TAGS"
 DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 CLASSIFIERS = (
     ("keep", re.compile(r"^8\.[2-6]$")),
-    ("canary", re.compile(r"^canary-8\.[2-5]-[1-9][0-9]*-[1-9][0-9]*$")),
-    ("immutable-release", re.compile(r"^8\.[2-5]\.[0-9]+-[0-9]{8}-[0-9a-f]{64}$")),
-    ("immutable-source", re.compile(r"^sha-8\.[2-5]-[0-9a-f]{12}-[0-9a-f]{64}$")),
+    ("canary", re.compile(r"^canary-8\.[2-6]-[1-9][0-9]*-[1-9][0-9]*$")),
+    ("immutable-release", re.compile(r"^8\.[2-6]\.[0-9]+-[0-9]{8}-[0-9a-f]{64}$")),
+    ("immutable-source", re.compile(r"^sha-8\.[2-6]-[0-9a-f]{12}-[0-9a-f]{64}$")),
     ("legacy", re.compile(r"^this$")),
     ("frozen", re.compile(r"^8\.[01]$")),
 )
@@ -170,7 +169,7 @@ def verify_exact_surface(inventory: list[dict[str, Any]]) -> None:
     names = {row["name"] for row in canonical_inventory(inventory)}
     expected = set(KEEP_TAGS)
     missing = sorted(expected - names)
-    unexpected = sorted(names - expected - set(PREVIEW_TAGS))
+    unexpected = sorted(names - expected)
     if missing:
         raise PolicyError("missing required Docker Hub tags: " + ", ".join(missing))
     if unexpected:

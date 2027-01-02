@@ -11,7 +11,7 @@ Production users should pin an explicit version tag, for example `woosungchoi/fp
 The active image lines are validated from the single `main` source trunk with repository smoke tests and published-manifest checks:
 
 - `smoke-test` builds the `main` active matrix and verifies PHP/FPM runtime basics, required extensions, `ffmpeg`, `iconv`, and `Imagick` behavior.
-- The same required `docker-smoke` aggregate also enforces source checksum replay, reproducibility, package/module contract drift, and fixable-CRITICAL vulnerability checks across PHP 8.2–8.5 on amd64/arm64.
+- The same required `docker-smoke` aggregate also enforces source checksum replay, reproducibility, package/module contract drift, and fixable-CRITICAL vulnerability checks across PHP 8.2–8.6 on amd64/arm64.
 - `verify-published-manifest` checks the published Docker Hub tags for required multi-arch manifest entries.
 - The repository policy standardizes active matrix entries on the documented Imagick release baseline unless an explicit exception is documented.
 

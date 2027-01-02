@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = json.loads((ROOT / "build/versions.json").read_text())
+IMAGICK_PREFIX, IMAGICK_PATCH = VERSIONS["dependencies"]["imagick"]["version"].rsplit(".", 1)
+NEXT_IMAGICK = f"{IMAGICK_PREFIX}.{int(IMAGICK_PATCH) + 1}"
 APCU_PREFIX, APCU_PATCH = VERSIONS["dependencies"]["apcu"]["version"].rsplit(".", 1)
 NEXT_APCU = f"{APCU_PREFIX}.{int(APCU_PATCH) + 1}"
 REDIS_MAJOR, REDIS_MINOR, _ = VERSIONS["dependencies"]["redis"]["version"].split(".")
@@ -94,8 +96,8 @@ class DependencyAutomationTests(unittest.TestCase):
     def test_stable_pecl_patch_selects_all_minors(self) -> None:
         head = copy.deepcopy(VERSIONS)
         head["dependencies"]["imagick"] = {
-            "version": "3.8.2",
-            "url": "https://pecl.php.net/get/imagick-3.8.2.tgz",
+            "version": NEXT_IMAGICK,
+            "url": f"https://pecl.php.net/get/imagick-{NEXT_IMAGICK}.tgz",
             "sha256": "c" * 64,
         }
         result = self.classify(head)
@@ -114,10 +116,10 @@ class DependencyAutomationTests(unittest.TestCase):
 
     def test_new_php_minor_is_rejected(self) -> None:
         head = copy.deepcopy(VERSIONS)
-        head["versions"]["8.6"] = {
-            "minor": "8.6",
-            "patch": "8.6.0",
-            "base_image": "php:8.6-fpm-alpine@sha256:" + "9" * 64,
+        head["versions"]["8.7"] = {
+            "minor": "8.7",
+            "patch": "8.7.0",
+            "base_image": "php:8.7-fpm-alpine@sha256:" + "9" * 64,
             "support": "active",
             "eol": "2029-12-31",
         }

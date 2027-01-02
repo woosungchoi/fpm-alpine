@@ -65,7 +65,7 @@ def compare(baseline: Any, candidate: Any, expected_minor: str, approved: tuple 
     errors = _validate("baseline", baseline) + _validate("candidate", candidate)
     if errors:
         return errors
-    if not re.fullmatch(r"8\.[2-5]", expected_minor):
+    if not re.fullmatch(r"8\.[2-6]", expected_minor):
         return errors + ["expected minor is invalid"]
     if tuple(map(int, candidate["phpVersion"].split("."))) < tuple(map(int, baseline["phpVersion"].split("."))):
         errors.append("PHP patch downgrade")

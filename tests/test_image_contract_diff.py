@@ -163,6 +163,11 @@ class ContractTests(unittest.TestCase):
         candidate = {**BASE, "modules": ["Core", "imagick"]}
         self.assertTrue(self.module.compare(BASE, candidate, "8.5"))
 
+    def test_php86_requires_same_minor_baseline(self) -> None:
+        stable = {**BASE, "phpVersion": "8.6.1"}
+        self.assertEqual(self.module.compare(stable, stable, "8.6"), [])
+        self.assertTrue(self.module.compare(BASE, stable, "8.6"))
+
     def test_wrong_minor_fails(self) -> None:
         candidate = {**BASE, "phpVersion": "8.6.0"}
         self.assertTrue(self.module.compare(BASE, candidate, "8.5"))
